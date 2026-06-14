@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VecFlow — SVG to VSDX &amp; draw.io</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <meta name="color-scheme" content="light">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- ── Top Navigation Bar ──────────────────────────────── -->
+    <nav class="topnav">
+        <div class="topnav-inner">
+            <div class="topnav-brand">
+                <div class="brand-logo">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14M13 6l6 6-6 6"/>
+                    </svg>
+                </div>
+                <span class="brand-name">VecFlow</span>
+                <span class="brand-divider"></span>
+                <span class="brand-module">SVG Converter</span>
+            </div>
+            <div class="topnav-meta">
+                <span class="version-badge">v2.0</span>
+                <span class="env-badge">Client-side</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ── Page Shell ──────────────────────────────────────── -->
+    <div class="page-shell">
+
+        <!-- Page Title Row -->
+        <div class="page-title-row">
+            <div>
+                <h1 class="page-title">SVG <span class="title-arrow">&#8594;</span> <span id="headerTarget">VSDX</span></h1>
+                <p class="page-desc">SVG → Visio / diagrams.net &nbsp;·&nbsp; client-side &nbsp;·&nbsp; no upload</p>
+            </div>
+            <div class="page-title-actions" id="actions" hidden>
+                <button class="btn btn-ghost" id="copyXmlBtn" hidden title="Copy draw.io XML to clipboard">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                    <span>Copy XML</span>
+                </button>
+                <button class="btn btn-primary" id="convertBtn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="8 17 12 21 16 17"/>
+                        <line x1="12" y1="3" x2="12" y2="21"/>
+                    </svg>
+                    <span class="btn-label" id="convertLabel">Export VSDX</span>
+                    <span class="btn-count" id="convertCount" hidden></span>
+                    <span class="btn-spinner" hidden></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ── Main Two-Column Grid ───────────────────────── -->
+        <div class="content-grid">
+
+            <!-- LEFT: Upload + Preview -->
+            <div class="col-left">
+
+                <!-- Upload Card -->
+                <div class="card" id="uploadCard">
+                    <div class="card-header">
+                        <span class="card-title">Source Files</span>
+                        <span class="card-title-meta" id="fileCountBadge" hidden></span>
+                    </div>
+                    <div class="card-body">
+                        <div class="upload-zone" id="uploadZone">
+                            <div class="upload-icon">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                            </div>
+                            <p class="upload-text">Drag &amp; drop or <label for="fileInput" class="browse-link">browse files</label></p>
+                            <div class="upload-formats">
+                                <span class="fmt-chip">.svg</span>
+                                <span class="fmt-chip-sep">multiple files supported</span>
+                            </div>
+                            <input type="file" id="fileInput" accept=".svg,image/svg+xml" multiple hidden>
+                        </div>
+
+                        <!-- File queue list (shown after upload) -->
+                        <div class="file-info" id="fileInfo" hidden>
+                            <ul class="file-list" id="fileList"></ul>
+                            <button class="btn-clear-all" id="clearAll">
+                                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                Clear all
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview Card -->
+                <div class="card" id="previewPanel" hidden>
+                    <div class="card-header">
+                        <span class="card-title">Preview</span>
+                        <div class="preview-header-right">
+                            <!-- Carousel nav -->
+                            <div class="carousel-nav" id="carouselNav" hidden>
+                                <button class="carousel-btn" id="carouselPrev" title="Previous">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                                </button>
+                                <span class="carousel-label" id="carouselLabel">1 / 1</span>
+                                <button class="carousel-btn" id="carouselNext" title="Next">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                                </button>
+                            </div>
+                            <!-- Zoom reset -->
+                            <button class="zoom-reset-btn" id="zoomResetBtn" title="Reset zoom (double-click preview)">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h6M3 3v6M21 21h-6M21 21v-6"/></svg>
+                                Reset
+                            </button>
+                            <span class="shape-stats" id="shapeStats"></span>
+                        </div>
+                    </div>
+                    <div class="card-body card-body--preview">
+                        <div class="preview-container" id="previewContainer">
+                            <div class="preview-canvas" id="previewCanvas"></div>
+                        </div>
+                    </div>
+                    <div class="preview-filename" id="previewFilename"></div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT: Options + Progress + History -->
+            <div class="col-right">
+
+                <!-- Options Card -->
+                <div class="card" id="optionsPanel" hidden>
+                    <div class="card-header">
+                        <span class="card-title">Conversion Settings</span>
+                    </div>
+                    <div class="card-body card-body--options">
+
+                        <div class="option-group">
+                            <div class="option-group-label">Page Size</div>
+                            <div class="option-row">
+                                <div class="option-label-wrap">
+                                    <label for="pageWidth" class="option-label">Width</label>
+                                    <span class="option-desc">Output page width</span>
+                                </div>
+                                <div class="input-unit">
+                                    <input type="number" id="pageWidth" value="8.5" min="1" max="44" step="0.5">
+                                    <span class="unit">in</span>
+                                </div>
+                            </div>
+                            <div class="option-row">
+                                <div class="option-label-wrap">
+                                    <label for="pageHeight" class="option-label">Height</label>
+                                    <span class="option-desc">Output page height</span>
+                                </div>
+                                <div class="input-unit">
+                                    <input type="number" id="pageHeight" value="11" min="1" max="44" step="0.5">
+                                    <span class="unit">in</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="option-group">
+                            <div class="option-group-label">Resolution Preset</div>
+                            <div class="option-row">
+                                <div class="option-label-wrap">
+                                    <label for="resPreset" class="option-label">Page preset</label>
+                                    <span class="option-desc">Sets width &amp; height to a standard size</span>
+                                </div>
+                                <select id="resPreset" class="select-input">
+                                    <option value="custom">Custom</option>
+                                    <option value="letter" selected>Letter (8.5 × 11 in)</option>
+                                    <option value="legal">Legal (8.5 × 14 in)</option>
+                                    <option value="a4">A4 (8.27 × 11.69 in)</option>
+                                    <option value="a3">A3 (11.69 × 16.54 in)</option>
+                                    <option value="tabloid">Tabloid (11 × 17 in)</option>
+                                    <option value="hd">HD (16.67 × 9.38 in)</option>
+                                    <option value="4k">4K (33.33 × 18.75 in)</option>
+                                    <option value="square">Square (10 × 10 in)</option>
+                                </select>
+                            </div>
+                            <!-- Orientation toggle -->
+                            <div class="option-row">
+                                <div class="option-label-wrap">
+                                    <span class="option-label">Orientation</span>
+                                    <span class="option-desc">Swap width and height</span>
+                                </div>
+                                <div class="orientation-btns">
+                                    <button class="orient-btn orient-btn--active" id="orientPortrait" title="Portrait">
+                                        <svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><rect x="1" y="1" width="10" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                                        Portrait
+                                    </button>
+                                    <button class="orient-btn" id="orientLandscape" title="Landscape">
+                                        <svg width="14" height="12" viewBox="0 0 14 12" fill="currentColor"><rect x="1" y="1" width="12" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                                        Landscape
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="option-group">
+                            <div class="option-group-label">Behaviour</div>
+                            <div class="option-row">
+                                <div class="option-label-wrap">
+                                    <label for="scaleFit" class="option-label">Scale to fit</label>
+                                    <span class="option-desc">Auto-adjust page to SVG aspect ratio</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="scaleFit" checked>
+                                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                                </label>
+                            </div>
+                            <div class="option-row">
+                                <div class="option-label-wrap">
+                                    <label for="plainColor" class="option-label">Plain color output</label>
+                                    <span class="option-desc">Override all fills &amp; strokes with one color</span>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="plainColorToggle">
+                                    <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                                </label>
+                            </div>
+                            <div class="option-row plain-color-hint" id="plainColorRow" style="display:none">
+                                <div class="option-label-wrap">
+                                    <span class="option-label plain-color-label">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                        No fill, black stroke only
+                                    </span>
+                                    <span class="option-desc">All shape colors removed — outlines only</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="option-group">
+                            <div class="option-group-label">Output Format</div>
+                            <div class="format-cards">
+                                <label class="format-card">
+                                    <input type="radio" name="outputFormat" id="fmtVsdx" value="vsdx" checked>
+                                    <div class="format-card-inner">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                                        <div>
+                                            <div class="format-card-name">Visio VSDX</div>
+                                            <div class="format-card-desc">Microsoft Visio 2013+</div>
+                                        </div>
+                                        <span class="format-card-check">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                        </span>
+                                    </div>
+                                </label>
+                                <label class="format-card">
+                                    <input type="radio" name="outputFormat" id="fmtDrawio" value="drawio">
+                                    <div class="format-card-inner">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg>
+                                        <div>
+                                            <div class="format-card-name">draw.io</div>
+                                            <div class="format-card-desc">diagrams.net XML</div>
+                                        </div>
+                                        <span class="format-card-check">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                        </span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Progress Card (shown during/after conversion) -->
+                <div class="card" id="logPanel" hidden>
+                    <div class="card-header">
+                        <span class="card-title">Conversion Output</span>
+                        <span class="log-status" id="logStatus"></span>
+                    </div>
+                    <div class="card-body card-body--log">
+                        <div class="log-output" id="logOutput"></div>
+                    </div>
+                </div>
+
+                <!-- Download History Card -->
+                <div class="card" id="historyPanel" hidden>
+                    <div class="card-header">
+                        <span class="card-title">Session Downloads</span>
+                        <button class="btn-clear-history" id="clearHistory">Clear</button>
+                    </div>
+                    <div class="card-body card-body--history">
+                        <ul class="history-list" id="historyList"></ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ── Footer ──────────────────────────────────────────── -->
+    <footer class="site-footer">
+        <div class="site-footer-inner">
+            <span class="footer-copy">VecFlow &mdash; client-side only, no data leaves your browser.</span>
+            <span class="footer-links">
+                <a href="https://stuk.github.io/jszip/" target="_blank" rel="noopener">JSZip</a>
+                <span class="footer-sep">|</span>
+                <span>Visio 2013+ &amp; diagrams.net compatible</span>
+            </span>
+        </div>
+    </footer>
+
+    <script src="jszip.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
